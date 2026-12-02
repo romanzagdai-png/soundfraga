@@ -1,0 +1,2014 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050208">
+<title>SOUNDFRAGA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050208;
+  --text:#f5f0ff;
+  --muted:#9588b0;
+  --purple:#a855f7;
+  --purple-2:#8a2be2;
+  --purple-3:#c084fc;
+  --neon-cyan:#a855f7;
+  --gradient:linear-gradient(135deg,#7e22ce 0%,#a855f7 50%,#d8b4fe 100%);
+  --bass-level:0;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 50% -20%,rgba(168,85,247,.26) 0%,transparent 58%),
+    radial-gradient(circle at 12% 85%,rgba(138,43,226,.14) 0%,transparent 50%),
+    radial-gradient(circle at 92% 78%,rgba(192,132,252,.13) 0%,transparent 52%),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+  overflow:hidden;
+}
+button{cursor:pointer;border:none;background:none;color:inherit;font:inherit;transition:transform .08s ease-out,box-shadow .16s ease,border-color .16s ease;touch-action:manipulation;}
+button:active{transform:scale(.95)}
+input,textarea,select{font:inherit;color:inherit}
+
+.app{
+  position:fixed;inset:0;max-width:460px;margin:auto;
+  display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(104px + env(safe-area-inset-bottom, 0px));
+  overflow:hidden;
+}
+
+#splashScreen{
+  position:fixed;inset:0;z-index:99999;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(168,85,247,.26) 0%, rgba(138,43,226,.10) 36%, transparent 66%),
+    radial-gradient(circle at 80% 85%, rgba(192,132,252,.12) 0%, transparent 50%),
+    #050208;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .55s cubic-bezier(.22,1,.36,1), visibility .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
+}
+#splashScreen.hidden-splash{
+  opacity:0;visibility:hidden;transform:scale(1.03);pointer-events:none;
+}
+.splash-brand{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.splash-glow{
+  position:absolute;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle, rgba(168,85,247,.30) 0%, rgba(138,43,226,.12) 45%, transparent 72%);
+  filter:blur(24px);pointer-events:none;
+  animation:splashAura 2.4s ease-in-out infinite alternate;
+}
+@keyframes splashAura{
+  from{transform:scale(.92);opacity:.65}
+  to{transform:scale(1.12);opacity:1}
+}
+.splash-logo{
+  position:relative;z-index:1;
+  font-size:32px;font-weight:900;letter-spacing:5px;
+  color:transparent;background:linear-gradient(120deg,#9333ea 0%,#d8b4fe 50%,#a855f7 100%);
+  background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;
+  animation:pulseLogo 2s ease-in-out infinite alternate, shimmerShift 4s linear infinite;
+}
+.splash-sub{
+  position:relative;z-index:1;
+  font-size:10px;font-weight:700;letter-spacing:3.2px;text-transform:uppercase;
+  color:rgba(216,180,254,.72);
+}
+@keyframes pulseLogo{
+  from{filter:drop-shadow(0 0 6px rgba(138,43,226,.35));transform:scale(0.985)}
+  to{filter:drop-shadow(0 0 22px rgba(192,132,252,.82));transform:scale(1.02)}
+}
+@keyframes shimmerShift{
+  0%{background-position:0% center}
+  100%{background-position:200% center}
+}
+.splash-loader{
+  position:relative;z-index:1;
+  width:136px;height:3px;margin-top:26px;border-radius:999px;
+  background:rgba(168,85,247,.16);overflow:hidden;
+  box-shadow:0 0 14px rgba(138,43,226,.3);
+}
+.splash-loader::after{
+  content:"";position:absolute;inset:0;width:48%;border-radius:999px;
+  background:var(--gradient);
+  box-shadow:0 0 12px rgba(192,132,252,.9);
+  animation:splashBar 1.15s cubic-bezier(.4,0,.2,1) infinite;
+}
+@keyframes splashBar{
+  0%{transform:translateX(-100%)}
+  50%{transform:translateX(125%)}
+  100%{transform:translateX(260%)}
+}
+
+header{
+  display:grid;grid-template-columns:46px 1fr 46px;align-items:center;
+  margin-top:4px;margin-bottom:10px;min-height:42px;flex-shrink:0;
+  padding:2px 4px;border-radius:16px;
+  background:linear-gradient(90deg,rgba(168,85,247,.06),rgba(192,132,252,.11),rgba(168,85,247,.06));
+  border:1px solid rgba(192,132,252,.14);
+  box-shadow:0 6px 22px rgba(138,43,226,.14);
+  position:relative;z-index:20;
+  animation:slideDown .2s ease-out both;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.back-btn{
+  font-size:19px;color:#e9d5ff;justify-self:start;
+  width:38px;height:38px;border-radius:12px;
+  background:rgba(168,85,247,.12);border:1px solid rgba(192,132,252,.22);
+  display:grid;place-items:center;
+  box-shadow:0 0 12px rgba(168,85,247,.2);
+}
+.header-title{
+  font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;
+  color:#e9d5ff;text-align:center;justify-self:center;
+  text-shadow:0 0 12px rgba(192,132,252,.35);
+}
+.header-icon{
+  font-size:18px;color:#f3e8ff;justify-self:end;
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(138,43,226,.24),rgba(192,132,252,.14));
+  border:1px solid rgba(192,132,252,.32);
+  display:grid;place-items:center;
+  box-shadow:0 0 14px rgba(168,85,247,.32);
+}
+
+.content{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:8px;animation:pageIn .18s ease-out both}
+.content::-webkit-scrollbar{display:none}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#homePage.content{overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transform:translateY(-10px)}
+
+.hero-art-wrap{
+  width:100%;max-width:258px;aspect-ratio:1;margin:0 0 12px;
+  position:relative;flex-shrink:0;animation:heroIn .24s ease-out both;
+}
+.hero-art-wrap::before{
+  content:"";position:absolute;inset:-6px;border-radius:32px;
+  background:linear-gradient(135deg,rgba(138,43,226,.55),rgba(192,132,252,.35),rgba(168,85,247,.55));
+  filter:blur(14px);opacity:.72;z-index:0;pointer-events:none;
+}
+@keyframes heroIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.hero-art{
+  width:100%;height:100%;border-radius:28px;
+  background:transparent;overflow:hidden;position:relative;z-index:1;
+  border:1px solid rgba(216,180,254,.26);
+  box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 24px rgba(168,85,247,.22);
+}
+.hero-art img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  border-radius:28px;position:relative;z-index:1;
+}
+.hero-title{
+  font-size:20px;font-weight:800;margin:0 0 3px;text-align:center;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  position:relative;z-index:2;
+  text-shadow:0 0 16px rgba(192,132,252,.28);
+}
+.hero-artist{font-size:12.5px;color:var(--muted);margin:0 0 14px;text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:2}
+
+.main-controls{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;flex-shrink:0;animation:riseIn .18s ease-out both;position:relative;z-index:2}
+@keyframes riseIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.btn-round{
+  width:48px;height:48px;border-radius:50%;
+  background:rgba(22,11,36,.72);
+  border:1.5px solid rgba(192,132,252,.28);
+  display:grid;place-items:center;color:var(--muted);
+  position:relative;isolation:isolate;flex-shrink:0;
+  box-shadow:0 0 14px rgba(138,43,226,.16);
+}
+.btn-round svg{width:19px;height:19px;display:block;}
+.btn-round.active{
+  color:#f3e8ff;border-color:var(--purple-3);
+  background:linear-gradient(135deg,rgba(138,43,226,.34),rgba(192,132,252,.18));
+  box-shadow:0 0 20px rgba(168,85,247,.62),inset 0 0 12px rgba(192,132,252,.26);
+}
+.btn-round.active svg{filter:drop-shadow(0 0 7px rgba(216,180,254,.95))}
+
+.btn-play{
+  width:72px;height:72px;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,rgba(192,132,252,calc(.18 + .32 * var(--bass-level))) 0%,transparent 62%),rgba(22,11,36,.76);
+  border:2px solid var(--purple-3);
+  display:grid;place-items:center;color:#fff;position:relative;isolation:isolate;flex-shrink:0;
+  box-shadow:inset 0 0 24px rgba(138,43,226,calc(.18 + .25 * var(--bass-level))),0 0 30px rgba(168,85,247,calc(.28 + .42 * var(--bass-level)));
+  will-change:transform;
+}
+.btn-play svg{width:28px;height:28px;display:block;filter:drop-shadow(0 0 8px rgba(216,180,254,.65))}
+
+.btn-play::before{
+  content:"";position:absolute;inset:-8px;border-radius:50%;
+  background:conic-gradient(from 0deg, transparent 0deg, rgba(168,85,247,.75) 95deg, rgba(216,180,254,.95) 185deg, rgba(138,43,226,.75) 275deg, transparent 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 60%,#000 62%,#000 100%);
+  mask:radial-gradient(circle,transparent 60%,#000 62%,#000 100%);
+  z-index:-1;pointer-events:none;
+  animation:spinPlay 3s linear infinite;
+  animation-play-state:paused;
+}
+body.is-playing .btn-play::before{animation-play-state:running;}
+@keyframes spinPlay{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.btn-play::after{
+  content:"";position:absolute;inset:-2px;border-radius:50%;
+  background:radial-gradient(circle,transparent 55%,rgba(192,132,252,calc(.15 + .26 * var(--bass-level))) 70%,transparent 85%);
+  z-index:-1;pointer-events:none;animation:ripple 1.45s ease-out infinite;
+  animation-play-state:paused;
+  will-change:transform,opacity;
+}
+body.is-playing .btn-play::after{animation-play-state:running;}
+@keyframes ripple{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.55);opacity:0}}
+body.is-playing .btn-play{
+  border-color:#f3e8ff;
+  box-shadow:inset 0 0 28px rgba(138,43,226,calc(.28 + .30 * var(--bass-level))),0 0 38px rgba(192,132,252,calc(.36 + .48 * var(--bass-level)));
+}
+
+.list-item{
+  display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:6px;
+  border-radius:15px;
+  background:linear-gradient(120deg,rgba(20,10,32,.55),rgba(138,43,226,.06));
+  border:1px solid rgba(168,85,247,.11);
+  cursor:pointer;animation:listIn .16s ease-out both;touch-action:manipulation;
+}
+.list-item:last-child{margin-bottom:0}
+@keyframes listIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.list-item-cover{width:46px;height:46px;border-radius:13px;object-fit:cover;background:transparent;flex-shrink:0;box-shadow:0 0 12px rgba(138,43,226,.2)}
+.list-item-info{flex:1;min-width:0}
+.list-item-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item-artist{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-icon-btn{font-size:18px;padding:8px 10px;min-width:40px;min-height:40px;display:grid;place-items:center;color:var(--muted);flex-shrink:0;transition:color .12s ease,text-shadow .12s ease,transform .1s ease;}
+.list-icon-btn.active{color:var(--purple-3);text-shadow:0 0 12px rgba(192,132,252,.9)}
+
+.section-title{
+  font-size:18px;font-weight:700;margin:16px 0 10px;
+  color:transparent;
+  background:linear-gradient(90deg,#ffffff 0%,#e9d5ff 55%,#c084fc 100%);
+  -webkit-background-clip:text;background-clip:text;
+}
+.input-field{width:100%;padding:12px 14px;border-radius:14px;background:rgba(20,10,32,.72);border:1px solid rgba(168,85,247,.22);color:#fff;margin-bottom:8px;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input-field:focus{border-color:var(--purple-3);box-shadow:0 0 14px rgba(168,85,247,.24)}
+textarea.input-field{min-height:60px;resize:vertical;font-family:inherit}
+select.input-field{appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c084fc' stroke-width='2'%3e%3cpath d='M6 9l6 6 6-6'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right 14px center;background-size:14px;padding-right:38px}
+.btn-primary{
+  width:100%;padding:13px;min-height:44px;border-radius:14px;
+  background:linear-gradient(120deg,#7e22ce 0%,#a855f7 50%,#c084fc 100%);
+  background-size:180% auto;
+  color:#fff;font-weight:700;font-size:14px;margin-top:4px;
+  box-shadow:0 4px 20px rgba(138,43,226,.38),0 0 14px rgba(192,132,252,.2);
+  animation:btnShimmer 5s ease-in-out infinite alternate;
+}
+@keyframes btnShimmer{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+.btn-secondary{width:100%;padding:12px;min-height:44px;border-radius:14px;background:rgba(168,85,247,.10);color:#fff;font-weight:600;font-size:13.5px;margin-top:7px;border:1px solid rgba(192,132,252,.22)}
+.btn-danger{width:100%;padding:12px;min-height:44px;border-radius:14px;background:rgba(138,43,226,.18);color:#e9d5ff;font-weight:700;font-size:13.5px;margin-top:7px;border:1px solid rgba(192,132,252,.32)}
+.card{
+  background:linear-gradient(145deg,rgba(24,11,40,.84),rgba(13,6,24,.88));
+  border:1px solid rgba(192,132,252,.16);
+  border-radius:16px;padding:13px;margin-bottom:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 0 18px rgba(168,85,247,.06);
+}
+.card h3{margin:0 0 10px;font-size:14.5px;font-weight:700}
+.empty-msg{text-align:center;padding:28px 12px;color:var(--muted);font-size:13px}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.pill{display:inline-block;padding:3px 8px;border-radius:7px;background:rgba(168,85,247,.18);color:var(--purple-3);font-size:10px;font-weight:700;margin-top:4px;box-shadow:0 0 10px rgba(168,85,247,.16)}
+.status-label{display:inline-block;padding:3px 9px;border-radius:7px;background:rgba(138,43,226,.24);color:#e9d5ff;font-size:10px;font-weight:600}
+
+.playlist-hero{display:flex;gap:13px;align-items:center;margin-bottom:10px}
+.playlist-hero img{width:78px;height:78px;border-radius:16px;object-fit:cover;flex-shrink:0}
+.playlist-hero-info{flex:1;min-width:0}
+.playlist-hero-name{font-size:16px;font-weight:800;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playlist-hero-desc{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.mod-card{background:rgba(20,10,32,.78);border:1px solid rgba(192,132,252,.14);border-radius:15px;padding:12px;margin-bottom:10px}
+.mod-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mod-approve{padding:11px;min-height:42px;border-radius:11px;background:var(--gradient);color:#fff;font-weight:700;font-size:12px}
+.mod-reject{padding:11px;min-height:42px;border-radius:11px;background:rgba(168,85,247,.12);color:#fff;font-weight:700;font-size:12px;border:1px solid rgba(168,85,247,.2)}
+.mod-delete{padding:11px;min-height:42px;border-radius:11px;background:rgba(138,43,226,.16);color:#e9d5ff;font-weight:700;font-size:12px;border:1px solid rgba(168,85,247,.3);width:100%;margin-top:7px}
+
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:linear-gradient(180deg,rgba(12,5,20,.94) 0%,rgba(5,2,8,.98) 100%);
+  display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:center;justify-items:center;
+  padding:8px 2px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top:1px solid rgba(192,132,252,.16);
+  box-shadow:0 -8px 26px rgba(138,43,226,.14);
+  z-index:100;
+}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:9px;line-height:1.15;padding:6px 4px;min-height:44px;justify-content:center;border-radius:10px;text-align:center}
+.nav-item svg{width:20px;height:20px;flex-shrink:0;}
+.nav-item.active{color:#e9d5ff}
+.nav-item.active svg{filter:drop-shadow(0 0 9px rgba(192,132,252,.75))}
+.nav-item.nav-search{position:relative;margin-top:-14px;z-index:2;padding:4px 8px}
+.nav-item.nav-search .nav-search-circle{
+  width:54px;height:54px;border-radius:18px;
+  background:linear-gradient(135deg,#7e22ce 0%,#a855f7 55%,#d8b4fe 100%);
+  display:grid;place-items:center;
+  box-shadow:0 6px 22px rgba(138,43,226,.48),0 0 14px rgba(192,132,252,.28);
+  border:1.5px solid rgba(216,180,254,.45);
+}
+.nav-item.nav-search .nav-search-circle svg{width:24px;height:24px;color:#fff;filter:drop-shadow(0 0 6px rgba(255,255,255,.45))}
+.nav-item.nav-search.active .nav-search-circle{box-shadow:0 6px 28px rgba(168,85,247,.72),0 0 18px rgba(216,180,254,.45)}
+
+.mini-player{
+  position:fixed;bottom:calc(102px + env(safe-area-inset-bottom, 0px));left:50%;transform:translateX(-50%);
+  width:calc(100% - 24px);max-width:420px;background:transparent;border:none;border-radius:20px;
+  padding:10px 14px 12px;display:flex;align-items:center;gap:11px;z-index:90;cursor:pointer;
+  transition:transform .18s ease-out,opacity .18s ease-out;overflow:hidden;touch-action:manipulation;
+}
+.mini-player.hidden{display:none!important}
+.mini-player.hidden-idle{transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none}
+.mini-player::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(125deg,rgba(26,12,42,.96),rgba(15,7,26,.97));
+  border:1px solid rgba(192,132,252,.32);border-radius:20px;
+  box-shadow:0 12px 28px rgba(0,0,0,.65),0 0 20px rgba(168,85,247,.22);z-index:-1;
+}
+.mini-player::after{content:"";position:absolute;bottom:0;left:0;height:3.5px;background:var(--gradient);border-radius:0 0 20px 20px;width:var(--mini-progress, 0%);box-shadow:0 0 12px rgba(216,180,254,.85);transition:width .12s linear;z-index:3}
+.mini-cover{width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0;background:transparent;position:relative;z-index:2;box-shadow:0 0 12px rgba(168,85,247,.25)}
+.mini-info{flex:1;min-width:0;position:relative;z-index:2}
+.mini-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-artist{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.mini-actions{display:flex;align-items:center;gap:4px;flex-shrink:0;position:relative;z-index:2}
+.mini-btn{width:36px;height:36px;border-radius:50%;background:rgba(20,10,32,.75);border:1.5px solid rgba(168,85,247,.35);display:grid;place-items:center;color:#fff;flex-shrink:0;}
+.mini-btn svg{width:16px;height:16px;display:block}
+.mini-btn.mini-play{border-color:var(--purple-3);background:rgba(138,43,226,.26);box-shadow:0 0 12px rgba(168,85,247,.35)}
+.mini-btn.mini-like,.mini-btn.mini-report{border:none;background:transparent;color:var(--muted);font-size:17px;transition:color .1s,text-shadow .1s}
+.mini-btn.mini-like.active{color:var(--purple-3);text-shadow:0 0 12px rgba(192,132,252,.95)}
+.mini-btn.mini-report:hover,.mini-btn.mini-report:active{color:var(--purple-3)}
+
+.full-player{display:none;position:fixed;inset:0;z-index:999;background:#050208;padding:calc(env(safe-area-inset-top, 0px) + 22px) 20px calc(20px + env(safe-area-inset-bottom, 0px));flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden}
+.full-player.open{display:flex;animation:fullIn .18s ease-out both}
+@keyframes fullIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+#liveBg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 0%,rgba(168,85,247,.26) 0%,#050208 72%)}
+#liveBg .blob{position:absolute;border-radius:50%;filter:blur(44px);opacity:.48;animation:floatBlob 24s ease-in-out infinite;will-change:transform}
+#liveBg .blob.b1{width:260px;height:260px;background:radial-gradient(circle,#a855f7 0%,transparent 70%);top:-60px;left:-80px}
+#liveBg .blob.b2{width:300px;height:300px;background:radial-gradient(circle,#8a2be2 0%,transparent 70%);bottom:-100px;right:-120px;animation-delay:-6s}
+#liveBg .blob.b3{width:190px;height:190px;background:radial-gradient(circle,#c084fc 0%,transparent 70%);top:40%;left:60%;animation-delay:-12s}
+@keyframes floatBlob{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(24px,-20px,0) scale(1.06)}}
+.star-fall{position:absolute;width:1.6px;height:1.6px;background:#f3e8ff;border-radius:50%;box-shadow:0 0 6px #d8b4fe,0 0 12px #a855f7,0 0 18px #8a2be2;animation:fallStar linear infinite;opacity:0;will-change:transform,opacity}
+@keyframes fallStar{0%{transform:translate3d(0,-10px,0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate3d(-35px,100vh,0);opacity:0}}
+.star-static{position:absolute;width:2px;height:2px;background:#f3e8ff;border-radius:50%;box-shadow:0 0 6px #d8b4fe,0 0 12px #a855f7,0 0 18px #8a2be2;animation:twinkle 2s ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.2}100%{opacity:1}}
+
+.full-player > *:not(#liveBg){position:relative;z-index:2}
+.full-top{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-shrink:0;position:relative;z-index:6}
+.full-close{font-size:26px;color:var(--muted);padding:6px 12px;min-width:46px;min-height:46px;display:grid;place-items:center;position:relative;z-index:7;touch-action:manipulation;transition:color .12s ease,text-shadow .12s ease}
+.full-close.active{color:var(--purple-3);text-shadow:0 0 12px rgba(192,132,252,.9)}
+.full-art-wrap{width:100%;max-width:300px;aspect-ratio:1;margin:16px auto 20px;position:relative;flex-shrink:0;pointer-events:none}
+.full-art{
+  width:100%;height:100%;border-radius:28px;object-fit:cover;
+  border:1px solid rgba(216,180,254,.28);
+  box-shadow:0 20px 45px rgba(0,0,0,.75),0 0 28px rgba(168,85,247,.25);
+  background:transparent;position:relative;z-index:1;
+}
+.full-title{font-size:20px;font-weight:800;text-align:center;margin:0 0 4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.full-artist{font-size:12.5px;color:var(--muted);text-align:center;margin:0 0 14px;flex-shrink:0}
+.full-progress-area{width:100%;max-width:340px;margin:0 auto 4px;flex-shrink:0}
+.progress-bar{width:100%;height:4px;background:rgba(168,85,247,.16);border-radius:2px;cursor:pointer;overflow:hidden;touch-action:none}
+.progress-fill{height:4px;background:var(--gradient);width:0;border-radius:2px;box-shadow:0 0 10px var(--purple-3);transition:width .12s linear}
+.time-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.full-controls{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:380px;margin:10px auto 0;flex-shrink:0}
+.full-controls .btn-round{width:48px;height:48px}
+.full-controls .btn-round svg{width:18px;height:18px}
+.full-controls .btn-play{width:68px;height:68px}
+.full-controls .btn-play svg{width:24px;height:24px}
+.full-extra{display:flex;gap:8px;margin:14px auto 0;max-width:340px;width:100%;flex-shrink:0}
+.full-extra button{flex:1;padding:11px 6px;min-height:46px;border-radius:12px;background:rgba(24,11,40,.82);border:1px solid rgba(192,132,252,.22);color:#fff;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 0 12px rgba(138,43,226,.14)}
+.full-extra button span{font-size:16px;color:var(--purple-3);text-shadow:0 0 8px rgba(192,132,252,.5)}
+.full-extra button:disabled{opacity:.35;cursor:not-allowed}
+
+.toast{position:fixed;top:calc(env(safe-area-inset-top, 0px) + 22px);left:50%;transform:translateX(-50%);background:rgba(24,11,40,.97);border:1px solid var(--purple-3);color:#fff;padding:11px 20px;border-radius:13px;z-index:9999;font-size:12.5px;display:none;max-width:88%;box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 18px rgba(168,85,247,.32);font-weight:600;text-align:center;pointer-events:none}
+.toast.show{display:block;animation:toastIn .15s ease-out both}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.hidden{display:none!important}
+.skeleton{background:linear-gradient(90deg,rgba(168,85,247,.03) 25%,rgba(192,132,252,.12) 50%,rgba(168,85,247,.03) 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:13px;height:60px;margin-bottom:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.modal-overlay{position:fixed;inset:0;z-index:10000;background:rgba(5,2,8,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s ease}
+.modal-overlay.show{opacity:1}
+.modal-overlay.hidden{display:none!important}
+.modal-box{background:rgba(20,10,32,.97);border:1px solid rgba(192,132,252,.35);border-radius:20px;padding:22px;width:calc(100% - 40px);max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.8),0 0 30px rgba(138,43,226,.25);transform:scale(.92);transition:transform .2s ease}
+.modal-overlay.show .modal-box{transform:scale(1)}
+.modal-box h3{margin:0 0 10px;font-size:18px;font-weight:800;color:#fff}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions button{flex:1;margin:0}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+<div id="splashScreen">
+  <div class="splash-brand">
+    <div class="splash-glow"></div>
+    <div class="splash-logo">SOUNDFRAGA</div>
+    <div class="splash-sub">DEEP AUDIO SPACE</div>
+  </div>
+  <div class="splash-loader"></div>
+</div>
+
+<div class="app">
+<header>
+  <div id="headerLeft" style="justify-self:start"></div>
+  <div class="header-title" id="headerTitle">Главная</div>
+  <div id="headerRight" style="justify-self:end"><button type="button" class="header-icon" onclick="showPage('account')" aria-label="Аккаунт">☻</button></div>
+</header>
+
+<div id="homePage" class="content">
+<div id="homeStars" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0"></div>
+<div class="hero-art-wrap"><div class="hero-art"><img id="heroCover" src="https://placehold.co/600x600/120826/a855f7?text=SOUNDFRAGA" alt="Cover" referrerpolicy="no-referrer" decoding="async"></div></div>
+<h1 class="hero-title" id="heroTitle">SOUNDFRAGA</h1>
+<p class="hero-artist" id="heroArtist">Каталог • Случайный старт</p>
+
+<div class="main-controls">
+<button type="button" class="btn-round" id="shuffleBtn" onclick="toggleShuffle()" aria-label="Shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
+<button type="button" class="btn-play" id="playButton" onclick="togglePlay()" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg></button>
+<button type="button" class="btn-round" id="repeatBtn" onclick="cycleRepeat()" aria-label="Repeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+<button type="button" class="btn-round" onclick="openFullPlayer()" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+</div>
+</div>
+
+<div id="searchPage" class="content hidden">
+<input class="input-field" id="searchInput" placeholder="Поиск трека или исполнителя..." oninput="scheduleSearch()" onkeydown="if(event.key==='Enter'){clearTimeout(searchTimer);searchMusic()}">
+<div id="searchResults"></div>
+</div>
+
+<div id="libraryPage" class="content hidden">
+<div style="display:flex;gap:8px;margin-bottom:10px;">
+<button type="button" class="btn-secondary" style="margin-top:0;flex:1;" onclick="showPage('queue')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;margin-right:6px;"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Очередь</button>
+<button type="button" class="btn-secondary" style="margin-top:0;flex:1;" onclick="showPage('playlists')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;margin-right:6px;"><path d="M3 6h13"/><path d="M3 12h13"/><path d="M3 18h8"/><circle cx="18" cy="18" r="3"/></svg>Плейлисты</button>
+</div>
+<div class="section-title" style="margin-top:12px;">Каталог добавленной музыки</div>
+<div id="libraryList"></div>
+</div>
+
+<div id="favoritesPage" class="content hidden">
+<div class="section-title">Избранное</div>
+<div id="favoritesList"></div>
+</div>
+
+<div id="queuePage" class="content hidden">
+<div class="section-title">Очередь</div>
+<div id="queueList"></div>
+</div>
+
+<div id="playlistsPage" class="content hidden">
+<div class="section-title">Плейлисты</div>
+<div class="card">
+<h3>Создать плейлист</h3>
+<input class="input-field" id="newPlaylistName" maxlength="60" placeholder="Название">
+<textarea class="input-field" id="newPlaylistDescription" maxlength="300" placeholder="Описание"></textarea>
+<input class="input-field" id="newPlaylistCover" type="url" placeholder="Ссылка на обложку">
+<select class="input-field" id="newPlaylistPrivacy"><option value="true">Публичный</option><option value="false">Приватный</option></select>
+<button type="button" class="btn-primary" onclick="createPlaylist()">Создать</button>
+</div>
+<div class="section-title" style="margin-top:12px;">Мои</div>
+<div id="myPlaylistsList"></div>
+<div class="section-title">Публичные</div>
+<div id="publicPlaylistsList"></div>
+</div>
+
+<div id="playlistDetailPage" class="content hidden">
+<div id="playlistHero"></div>
+<div class="card hidden" id="playlistOwnerControls">
+<h3>Настройки</h3>
+<input class="input-field" id="editPlaylistName" maxlength="60" placeholder="Название">
+<textarea class="input-field" id="editPlaylistDescription" maxlength="300" placeholder="Описание"></textarea>
+<input class="input-field" id="editPlaylistCover" type="url" placeholder="Ссылка на обложку">
+<select class="input-field" id="editPlaylistPrivacy"><option value="true">Публичный</option><option value="false">Приватный</option></select>
+<button type="button" class="btn-primary" onclick="savePlaylist()">Сохранить</button>
+<button type="button" class="btn-danger" onclick="deletePlaylist()">Удалить плейлист</button>
+</div>
+<div class="section-title" style="margin-top:12px;">Треки</div>
+<button type="button" class="btn-primary" onclick="playPlaylist()" style="margin-bottom:10px;">▶ Слушать всё</button>
+<div id="playlistTracks"></div>
+</div>
+
+<div id="accountPage" class="content hidden">
+<div class="section-title">Аккаунт</div>
+<div id="authPanel">
+<input class="input-field" id="email" type="email" autocomplete="email" placeholder="Email">
+<input class="input-field" id="nickname" autocomplete="nickname" maxlength="24" placeholder="Ник (для регистрации)">
+<input class="input-field" id="password" type="password" autocomplete="current-password" placeholder="Пароль">
+<button type="button" class="btn-primary" onclick="signIn()">Войти</button>
+<button type="button" class="btn-secondary" onclick="signUp()">Регистрация</button>
+<button type="button" class="btn-secondary" onclick="forgotPassword()">Забыл пароль</button>
+</div>
+<div id="userPanel" class="hidden">
+<div class="card">
+<h3 id="userName">Пользователь</h3>
+<p class="muted" id="userEmail" style="margin:0 0 10px;"></p>
+<input class="input-field" id="editNickname" maxlength="24" placeholder="Новый ник">
+<button type="button" class="btn-secondary" onclick="saveNickname()">Сохранить ник</button>
+</div>
+<div class="card">
+<h3>Смена пароля</h3>
+<input class="input-field" id="newPassword" type="password" placeholder="Новый пароль (от 6 символов)">
+<button type="button" class="btn-secondary" onclick="changePassword()">Изменить пароль</button>
+</div>
+<div class="card hidden" id="adminAccessPanel">
+<h3>Админ</h3>
+<button type="button" class="btn-primary" onclick="showPage('admin')">Открыть модерацию →</button>
+</div>
+<div class="card">
+<h3>Загрузить трек</h3>
+<input class="input-field" id="uploadTitle" placeholder="Название">
+<input class="input-field" id="uploadArtist" placeholder="Исполнитель">
+<input class="input-field" id="uploadCover" type="url" placeholder="Ссылка на обложку">
+<input class="input-field" id="audioFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,.webm">
+<button type="button" class="btn-primary" id="uploadButton" onclick="uploadTrack()">Загрузить</button>
+</div>
+<button type="button" class="btn-danger" onclick="signOut()">Выйти из аккаунта</button>
+</div>
+</div>
+
+<div id="adminPage" class="content hidden">
+<div class="section-title">Модерация</div>
+<div class="status-label" id="moderationCount" style="margin-bottom:10px;">Ожидают проверки: 0</div>
+<div class="section-title" style="font-size:15px;">Новые треки</div>
+<div id="moderationList"></div>
+<div class="section-title" style="font-size:15px;">Опубликованные</div>
+<div id="adminPublishedList"></div>
+<div class="section-title" style="font-size:15px;">Жалобы</div>
+<div id="reportsList"></div>
+</div>
+</div>
+
+<div class="mini-player hidden" id="miniPlayer">
+<img class="mini-cover" id="playerCover" src="https://placehold.co/100x100/120826/a855f7?text=M" alt="" referrerpolicy="no-referrer" decoding="async">
+<div class="mini-info" onclick="openFullPlayer()">
+<div class="mini-title" id="playerTitle">SOUNDFRAGA</div>
+<div class="mini-artist" id="playerArtist">Каталог • Случайный старт</div>
+</div>
+<div class="mini-actions">
+<button type="button" class="mini-btn mini-report" id="miniReportBtn" onclick="event.stopPropagation();reportCurrent()" aria-label="Жалоба">⚑</button>
+<button type="button" class="mini-btn mini-like" id="miniLikeBtn" onclick="event.stopPropagation();toggleCurrentFavorite()" aria-label="Like">♡</button>
+<button type="button" class="mini-btn mini-play" id="miniPlayButton" onclick="event.stopPropagation();togglePlay()" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg></button>
+</div>
+</div>
+
+<div class="full-player" id="fullPlayer">
+<div id="liveBg"></div>
+<div class="full-top">
+<button type="button" class="full-close" id="fullCloseBtn" onclick="closeFullPlayer()" aria-label="Свернуть плеер">⌄</button>
+<span style="font-size:10px;letter-spacing:2px;color:var(--muted);">ПОЛНОЭКРАННЫЙ РЕЖИМ</span>
+<button type="button" class="full-close" id="fullFavorite" onclick="toggleCurrentFavorite()" style="color:var(--muted);" aria-label="В избранное">♡</button>
+</div>
+<div class="full-art-wrap"><img class="full-art" id="fullCover" src="https://placehold.co/600x600/120826/a855f7?text=Cover" alt="Cover" referrerpolicy="no-referrer" decoding="async"></div>
+<h1 class="full-title" id="fullTitle">SOUNDFRAGA</h1>
+<p class="full-artist" id="fullArtist">Каталог • Случайный старт</p>
+<div class="full-progress-area">
+<div class="progress-bar" onclick="seekFull(event)"><div class="progress-fill" id="progressFill"></div></div>
+<div class="time-labels"><span id="currentTimeLabel">0:00</span><span id="durationLabel">0:00</span></div>
+</div>
+<div class="full-controls">
+<button type="button" class="btn-round" id="shuffleBtn2" onclick="toggleShuffle()" aria-label="Shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
+<button type="button" class="btn-round" onclick="previousTrack()" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></svg></button>
+<button type="button" class="btn-play" id="fullPlayButton" onclick="togglePlay()" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg></button>
+<button type="button" class="btn-round" onclick="nextTrack()" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6v12l8.5-6z"/></svg></button>
+<button type="button" class="btn-round" id="repeatBtn2" onclick="cycleRepeat()" aria-label="Repeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+</div>
+<div class="full-extra">
+<button type="button" id="extraQueueBtn" onclick="addCurrentToQueue()"><span>＋</span>В очередь</button>
+<button type="button" id="extraPlaylistBtn" onclick="addCurrentToPlaylist()"><span>▤</span>В плейлист</button>
+<button type="button" id="extraReportBtn" onclick="reportCurrent()"><span>⚑</span>Жалоба</button>
+</div>
+</div>
+
+<nav class="bottom-nav">
+<button type="button" class="nav-item" data-page="home" onclick="showPage('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span>Главная</span></button>
+<button type="button" class="nav-item" data-page="library" title="Каталог добавленной музыки" onclick="showPage('library')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Каталог музыки</span></button>
+<button type="button" class="nav-item nav-search" data-page="search" onclick="showPage('search')" aria-label="Поиск"><div class="nav-search-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></div></button>
+<button type="button" class="nav-item" data-page="favorites" onclick="showPage('favorites')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Избранное</span></button>
+<button type="button" class="nav-item" data-page="playlists" onclick="showPage('playlists')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13"/><path d="M3 12h13"/><path d="M3 18h8"/><circle cx="18" cy="18" r="3"/></svg><span>Плейлисты</span></button>
+</nav>
+
+<div id="customModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 id="modalTitle">Заголовок</h3>
+    <p id="modalText" class="muted" style="margin:0 0 10px;"></p>
+    <textarea id="modalInput" class="input-field hidden" placeholder="Напиши здесь..."></textarea>
+    <div id="modalList" class="hidden" style="max-height: 200px; overflow-y: auto; margin-bottom: 10px; border-radius: 10px; border: 1px solid rgba(168,85,247,.2);"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" onclick="closeModal()">Отмена</button>
+      <button type="button" class="btn-primary" id="modalConfirmBtn">ОК</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://rjxmwxinqseuqjpwosyz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_L2kUEQpGtV7nSGlNfrTdsQ_C_PIqQMv";
+const ADMIN_ID = "0d0c81b4-90e4-4b2d-b2f2-234f3230c3a1";
+
+function safeGetStorage(key, fallback = null) {
+  try {
+    const val = localStorage.getItem(key);
+    return val !== null ? val : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+function safeSetStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (e) {}
+}
+
+const sb = (window.supabase && typeof window.supabase.createClient === "function")
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    })
+  : null;
+
+const audio = document.getElementById("audio");
+const fallbackCover = "https://placehold.co/600x600/120826/a855f7?text=SOUNDFRAGA";
+const SC_CLIENT_ID = "iZIs9mchVcX5lhVRyQGGAYlNPVldzAoX";
+
+const dom = {
+  toast: document.getElementById("toast"),
+  headerTitle: document.getElementById("headerTitle"),
+  headerLeft: document.getElementById("headerLeft"),
+  miniPlayer: document.getElementById("miniPlayer"),
+  fullPlayer: document.getElementById("fullPlayer"),
+  progressFill: document.getElementById("progressFill"),
+  currentTimeLabel: document.getElementById("currentTimeLabel"),
+  durationLabel: document.getElementById("durationLabel"),
+  playerTitle: document.getElementById("playerTitle"),
+  playerArtist: document.getElementById("playerArtist"),
+  playerCover: document.getElementById("playerCover"),
+  fullTitle: document.getElementById("fullTitle"),
+  fullArtist: document.getElementById("fullArtist"),
+  fullCover: document.getElementById("fullCover"),
+  heroTitle: document.getElementById("heroTitle"),
+  heroArtist: document.getElementById("heroArtist"),
+  heroCover: document.getElementById("heroCover"),
+  fullFavorite: document.getElementById("fullFavorite"),
+  miniLikeBtn: document.getElementById("miniLikeBtn"),
+  miniReportBtn: document.getElementById("miniReportBtn"),
+  extraReportBtn: document.getElementById("extraReportBtn"),
+  playSvg: document.querySelector("#playButton svg"),
+  fullPlaySvg: document.querySelector("#fullPlayButton svg"),
+  miniPlaySvg: document.querySelector("#miniPlayButton svg"),
+  modal: document.getElementById("customModal"),
+  modalTitle: document.getElementById("modalTitle"),
+  modalText: document.getElementById("modalText"),
+  modalInput: document.getElementById("modalInput"),
+  modalList: document.getElementById("modalList"),
+  modalConfirmBtn: document.getElementById("modalConfirmBtn"),
+  splash: document.getElementById("splashScreen")
+};
+
+let currentTrack = null;
+let queue = [], queueIndex = -1;
+let searchResults = [], communityTracks = [], pendingTracks = [], publishedTracks = [];
+let currentUser = null, uploading = false, playingLock = false;
+let searchTimer = null, searchRequestId = 0;
+let playlists = [], activePlaylist = null, activePlaylistTracks = [], popularTracks = [];
+let favorites = readLocalArray("sf_favorites"), playHistory = readLocalArray("sf_history");
+let shuffleMode = true, repeatMode = "off";
+let currentPage = "home";
+let restoringAppState = false, saveStateTimer = null, lastStateSave = 0;
+let idleTimer = null;
+
+let modalResolve = null;
+let modalSelectedValue = null;
+
+function dismissSplash() {
+  if (!dom.splash || dom.splash.classList.contains("hidden-splash")) return;
+  dom.splash.classList.add("hidden-splash");
+}
+
+function uuid() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(b);
+  } else {
+    for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  }
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+}
+function readLocalArray(key) {
+  try { const x = JSON.parse(safeGetStorage(key, "[]")); return Array.isArray(x) ? x : []; } catch (e) { return []; }
+}
+function toast(message) {
+  const el = dom.toast;
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function isAdmin() { return !!currentUser && currentUser.id === ADMIN_ID; }
+function nicknameOf(u) { return u?.user_metadata?.nickname || u?.email?.split("@")[0] || "Пользователь"; }
+function validHttpUrl(v) { try { const u = new URL(v); return u.protocol === "http:" || u.protocol === "https:"; } catch (e) { return false; } }
+
+const AUDIO_MIME_BY_EXT = {
+  mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", ogg: "audio/ogg",
+  aac: "audio/aac", flac: "audio/flac", opus: "audio/opus", webm: "audio/webm"
+};
+function getAudioContentType(file, ext) {
+  const raw = (file.type || "").toLowerCase().trim();
+  if (raw === "audio/x-m4a" || raw === "audio/m4a" || raw === "audio/mp4a-latm" || ext === "m4a") return "audio/mp4";
+  if (raw === "audio/mp3") return "audio/mpeg";
+  if (raw && raw !== "application/octet-stream") return raw;
+  return AUDIO_MIME_BY_EXT[ext] || "audio/mpeg";
+}
+
+function coverUrl(v) {
+  if (!v) return fallbackCover;
+  const raw = String(v).trim();
+  if (validHttpUrl(raw)) return raw;
+  const path = raw.replace(/^\/+/, "").replace(/^music\//, "");
+  try { return sb?.storage.from("music").getPublicUrl(path).data.publicUrl || fallbackCover; } catch (e) { return fallbackCover; }
+}
+function safeImgSrc(url) {
+  if (!url) return fallbackCover;
+  return `https://images.weserv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//, ""))}`;
+}
+function coverImg(v, cls = "list-item-cover") {
+  const primary = coverUrl(v);
+  const backup = safeImgSrc(primary);
+  return `<img class="${cls}" loading="eager" decoding="async" referrerpolicy="no-referrer" src="${esc(primary)}" data-fallback="${esc(backup)}" onerror="if(this.dataset.usedFallback){this.onerror=null;this.src='${fallbackCover}';}else{this.dataset.usedFallback='1';this.src=this.dataset.fallback;}" alt="">`;
+}
+
+const ICON_PAUSE_SVG = '<rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/>';
+const ICON_PLAY_SVG  = '<path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/>';
+function setPlayIcon(svgEl) {
+  if (!svgEl) return;
+  svgEl.innerHTML = audio.paused ? ICON_PLAY_SVG : ICON_PAUSE_SVG;
+}
+
+let audioCtx = null, analyser = null, sourceNode = null, bassData = null;
+let bassFallbackTimer = null, audioConnected = false, bassRafId = null;
+let bassSmoothed = 0;
+
+function initAudioAnalysis() {
+  if (audioCtx || audioConnected || bassFallbackTimer) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) { startFallbackBass(); return; }
+    audioCtx = new Ctx();
+    sourceNode = audioCtx.createMediaElementSource(audio);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.72;
+    sourceNode.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    bassData = new Uint8Array(analyser.frequencyBinCount);
+    audioConnected = true;
+    if (!audio.paused) loopBass();
+  } catch (e) { startFallbackBass(); }
+}
+function loopBass() {
+  bassRafId = null;
+  if (!analyser || !bassData || audio.paused) return;
+  analyser.getByteFrequencyData(bassData);
+  let sum = 0; const n = 10;
+  for (let i = 0; i < n; i++) sum += bassData[i];
+  const raw = (sum / n) / 255;
+  const boosted = Math.min(1, Math.max(0.08, raw * 1.75));
+  bassSmoothed = bassSmoothed * 0.68 + boosted * 0.32;
+  document.documentElement.style.setProperty("--bass-level", bassSmoothed.toFixed(3));
+  bassRafId = requestAnimationFrame(loopBass);
+}
+function startFallbackBass() {
+  if (bassFallbackTimer) return;
+  let t = 0;
+  bassFallbackTimer = setInterval(() => {
+    if (audio.paused) { document.documentElement.style.setProperty("--bass-level", "0"); return; }
+    t += 0.22;
+    const wave = Math.pow(Math.abs(Math.sin(t)), 1.5);
+    const lvl = 0.15 + 0.65 * wave + 0.08 * Math.random();
+    document.documentElement.style.setProperty("--bass-level", Math.min(1, lvl).toFixed(3));
+  }, 75);
+}
+document.addEventListener("pointerdown", () => {
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  initAudioAnalysis();
+}, { once: true });
+
+function openModal({ title, text = "", input = false, placeholder = "", defaultValue = "", list = null }) {
+  return new Promise((resolve) => {
+    modalResolve = resolve;
+    modalSelectedValue = null;
+    dom.modalTitle.textContent = title;
+    dom.modalText.textContent = text;
+    dom.modalText.style.display = text ? "block" : "none";
+    dom.modalList.innerHTML = "";
+    dom.modalList.classList.add("hidden");
+
+    if (input) {
+      dom.modalInput.classList.remove("hidden");
+      dom.modalInput.value = defaultValue;
+      dom.modalInput.placeholder = placeholder;
+      setTimeout(() => dom.modalInput.focus(), 100);
+    } else {
+      dom.modalInput.classList.add("hidden");
+    }
+
+    if (list && list.length) {
+      dom.modalList.classList.remove("hidden");
+      list.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "width:100%;padding:12px 16px;text-align:left;border-bottom:1px solid rgba(168,85,247,.1);color:#fff;font-size:14px;background:transparent;display:block;";
+        btn.textContent = item.label;
+        btn.onclick = () => {
+          modalSelectedValue = item.value;
+          dom.modalList.querySelectorAll("button").forEach(b => b.style.background = "transparent");
+          btn.style.background = "rgba(138,43,226,.22)";
+        };
+        dom.modalList.appendChild(btn);
+      });
+    }
+
+    dom.modal.classList.remove("hidden");
+    setTimeout(() => dom.modal.classList.add("show"), 10);
+  });
+}
+
+function closeModal(result = null) {
+  dom.modal.classList.remove("show");
+  setTimeout(() => {
+    dom.modal.classList.add("hidden");
+    if (modalResolve) modalResolve(result);
+    modalResolve = null;
+  }, 200);
+}
+
+dom.modalConfirmBtn.addEventListener("click", () => {
+  if (!dom.modalList.classList.contains("hidden")) {
+    if (modalSelectedValue !== null) closeModal(modalSelectedValue);
+    else closeModal(null);
+  } else if (!dom.modalInput.classList.contains("hidden")) {
+    closeModal(dom.modalInput.value.trim());
+  } else {
+    closeModal(true);
+  }
+});
+dom.modal.addEventListener("click", (e) => {
+  if (e.target === dom.modal) closeModal(null);
+});
+
+function showPage(name) {
+  if (name === "admin" && !isAdmin()) { toast("Нет доступа"); return; }
+  currentPage = name;
+  ["home", "search", "favorites", "library", "queue", "account", "admin", "playlists", "playlistDetail"].forEach(p => {
+    const el = document.getElementById(p === "playlistDetail" ? "playlistDetailPage" : p + "Page");
+    if (el) el.classList.toggle("hidden", p !== name);
+  });
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+  const titles = { home: "Главная", search: "Поиск", favorites: "Избранное", library: "Каталог музыки", queue: "Очередь", account: "Аккаунт", admin: "Модерация", playlists: "Плейлисты", playlistDetail: "Плейлист" };
+  dom.headerTitle.textContent = titles[name] || "SOUNDFRAGA";
+  dom.headerLeft.innerHTML = name === "home" ? "" : name === "playlistDetail"
+    ? '<button type="button" class="back-btn" onclick="closePlaylistDetail()" aria-label="Назад">←</button>'
+    : '<button type="button" class="back-btn" data-back="1" aria-label="Назад">←</button>';
+  const backBtn = dom.headerLeft.querySelector('[data-back="1"]');
+  if (backBtn) backBtn.addEventListener("click", () => showPage("home"), { once: true });
+  if (name === "favorites") renderFavorites();
+  if (name === "library") renderLibrary();
+  if (name === "queue") renderQueue();
+  if (name === "account") updateAccount();
+  if (name === "admin") loadModeration();
+  if (name === "playlists") loadPlaylists();
+  scheduleSaveAppState();
+}
+
+function trackKey(t) {
+  if (!t) return "";
+  if (t.sc_id) return "sc:" + String(t.sc_id);
+  if (t.external_id && t.source === "soundcloud") return "sc:" + String(t.external_id);
+  if (t.statsKey) return String(t.statsKey).replace(/^popular_/, "");
+  const rawId = String(t.id ?? "");
+  if (rawId.startsWith("sc_")) return "sc:" + rawId.slice(3);
+  if (rawId.startsWith("popular_")) return rawId.slice(8);
+  return rawId;
+}
+
+function isFavorite(t) {
+  const key = trackKey(t);
+  if (!key) return false;
+  return favorites.some(x => trackKey(x) === key);
+}
+
+function allTracks() { return [...searchResults, ...communityTracks, ...favorites, ...queue, ...pendingTracks, ...publishedTracks, ...activePlaylistTracks, ...popularTracks, currentTrack, ...playHistory].filter(Boolean); }
+function findTrack(id) {
+  const strId = String(id);
+  return allTracks().find(t =>
+    t && (
+      String(t.id) === strId ||
+      trackKey(t) === strId ||
+      (t.sc_id && ("sc:" + t.sc_id) === strId) ||
+      (t.external_id && ("sc:" + t.external_id) === strId)
+    )
+  );
+}
+
+function shuffleList(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function syncFavoriteButtonsInDom(t, fav) {
+  const key = trackKey(t);
+  document.querySelectorAll(".list-icon-btn[data-track-key]").forEach(btn => {
+    if (btn.dataset.trackKey === key) {
+      btn.classList.toggle("active", fav);
+      btn.textContent = fav ? "♥" : "♡";
+    }
+  });
+}
+
+function toggleFavorite(id) {
+  const t = findTrack(id); if (!t) { toast("Трек не найден"); return; }
+  const key = trackKey(t);
+  const was = isFavorite(t);
+  if (was) {
+    favorites = favorites.filter(x => trackKey(x) !== key);
+  } else {
+    favorites = [{ ...t }, ...favorites.filter(x => trackKey(x) !== key)];
+  }
+  safeSetStorage("sf_favorites", JSON.stringify(favorites));
+
+  syncFavoriteButtonsInDom(t, !was);
+  if (currentPage === "favorites") renderFavorites();
+  if (currentPage === "library") renderLibrary();
+  if (currentPage === "search") renderSearchResults();
+  if (currentPage === "queue") renderQueue();
+  if (currentPage === "playlistDetail") renderPlaylistTracks();
+
+  updateFullFavorite();
+  updateMiniLike();
+  toast(was ? "Удалено из избранного" : "Добавлено в избранное");
+}
+
+function listItem(t) {
+  const fav = isFavorite(t);
+  const key = trackKey(t);
+  return `<div class="list-item" onclick="playTrack('${esc(t.id)}')">
+    ${coverImg(t.cover)}
+    <div class="list-item-info">
+      <div class="list-item-title">${esc(t.title)}</div>
+      <div class="list-item-artist">${esc(t.artist)}</div>
+    </div>
+    <button type="button" class="list-icon-btn ${fav ? "active" : ""}" data-track-key="${esc(key)}" onclick="event.stopPropagation();toggleFavorite('${esc(t.id)}')">${fav ? "♥" : "♡"}</button>
+  </div>`;
+}
+function renderList(id, tracks, message) {
+  const el = document.getElementById(id); if (!el) return;
+  el.innerHTML = tracks.length ? tracks.map(listItem).join("") : `<div class="empty-msg">${esc(message)}</div>`;
+}
+function renderFavorites() { renderList("favoritesList", favorites, "Здесь пока пусто."); }
+function renderLibrary() { renderList("libraryList", communityTracks, "Каталог пуст."); }
+function renderQueue() { renderList("queueList", queue, "Очередь пуста."); }
+function renderSearchResults() { renderList("searchResults", searchResults, "Ничего не найдено."); }
+
+function scheduleSearch() {
+  clearTimeout(searchTimer);
+  searchRequestId++;
+  const term = document.getElementById("searchInput").value.trim();
+  if (!term) { searchResults = []; renderSearchResults(); return; }
+  searchTimer = setTimeout(searchMusic, 450);
+}
+function normalizeKey(t, a) { return (String(t || "") + "|" + String(a || "")).toLowerCase().replace(/\s+/g, " ").trim(); }
+
+function pickTranscodingUrl(t) {
+  const transcodings = t?.media?.transcodings || [];
+  if (!transcodings.length) return null;
+  const prog = transcodings.find(x => x.format?.protocol === "progressive" && x.url);
+  if (prog) return prog.url;
+  const anyStream = transcodings.find(x => x.url);
+  return anyStream ? anyStream.url : null;
+}
+
+function normalizeSoundCloudTrack(t) {
+  if (!t || !t.id) return null;
+  const streamApiUrl = pickTranscodingUrl(t);
+  if (!streamApiUrl) return null;
+  const rawCover = t.artwork_url || t.user?.avatar_url || "";
+  const cover = rawCover ? rawCover.replace("-large.", "-t500x500.") : fallbackCover;
+  return {
+    id: "sc_" + String(t.id),
+    sc_id: String(t.id),
+    statsKey: "sc:" + String(t.id),
+    title: t.title || "Без названия",
+    artist: t.user?.username || "Неизвестный",
+    cover,
+    sc_transcoding_url: streamApiUrl,
+    url: streamApiUrl + (streamApiUrl.includes("?") ? "&" : "?") + "client_id=" + SC_CLIENT_ID,
+    source: "soundcloud",
+    external_id: String(t.id)
+  };
+}
+
+async function fetchWithTimeout(url, ms = 4500) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  try {
+    return await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function resolveSoundCloudStream(track) {
+  if (!track || track.source !== "soundcloud" || !track.sc_transcoding_url) return track?.url || null;
+  const sep = track.sc_transcoding_url.includes("?") ? "&" : "?";
+  const target = track.sc_transcoding_url + sep + "client_id=" + SC_CLIENT_ID;
+  const proxies = [
+    target,
+    "https://corsproxy.io/?" + encodeURIComponent(target),
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(target)
+  ];
+  for (const endpoint of proxies) {
+    try {
+      const r = await fetchWithTimeout(endpoint, 4500);
+      if (!r || !r.ok) continue;
+      const data = await r.json();
+      if (data && data.url) return data.url;
+    } catch (e) {}
+  }
+  return target;
+}
+
+async function fetchSoundCloudTracks(query, limit = 25) {
+  const apiUrl = `https://api-v2.soundcloud.com/search/tracks?q=${encodeURIComponent(query)}&client_id=${SC_CLIENT_ID}&limit=${limit}`;
+  const endpoints = [
+    apiUrl,
+    "https://corsproxy.io/?" + encodeURIComponent(apiUrl),
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(apiUrl)
+  ];
+  for (const url of endpoints) {
+    try {
+      const r = await fetchWithTimeout(url, 4500);
+      if (!r || !r.ok) continue;
+      const d = await r.json();
+      const tracks = (d.collection || []).map(normalizeSoundCloudTrack).filter(Boolean);
+      if (tracks.length) return tracks;
+    } catch (e) {}
+  }
+  return [];
+}
+
+async function searchMusic() {
+  const term = document.getElementById("searchInput").value.trim(); if (!term) return;
+  const rid = ++searchRequestId;
+  document.getElementById("searchResults").innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+  const local = communityTracks.filter(t => (t.title || "").toLowerCase().includes(term.toLowerCase()) || (t.artist || "").toLowerCase().includes(term.toLowerCase()));
+  searchResults = local; renderSearchResults();
+
+  const scTracks = await fetchSoundCloudTracks(term, 25);
+  if (rid !== searchRequestId) return;
+
+  const seen = new Set(local.map(t => normalizeKey(t.title, t.artist)));
+  const uniqSc = scTracks.filter(t => {
+    const k = normalizeKey(t.title, t.artist);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  searchResults = [...local, ...uniqSc];
+  renderSearchResults();
+}
+
+let popularDebounce = null;
+async function recordTrackPlay(t) {
+  if (!t || !sb) return;
+  const key = t.statsKey || (t.source === "soundcloud" ? "sc:" + t.sc_id : "sf:" + t.id);
+  try {
+    await sb.rpc("record_track_play", {
+      p_track_key: key, p_title: t.title || "Без названия", p_artist: t.artist || "Неизвестный",
+      p_cover_url: coverUrl(t.cover), p_audio_url: t.url || null,
+      p_source: t.source || "SOUNDFRAGA", p_external_id: t.external_id || null
+    });
+    clearTimeout(popularDebounce);
+    popularDebounce = setTimeout(() => { loadPopular().catch(() => {}); }, 4000);
+  } catch (e) { console.warn(e); }
+}
+async function loadPopular() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.from("track_stats").select("*").order("play_count", { ascending: false }).limit(5);
+    if (error) throw error;
+    popularTracks = (data || []).map(t => ({ id: "popular_" + t.track_key, statsKey: t.track_key, title: t.title, artist: t.artist,
+      cover: t.cover_url || fallbackCover, url: t.audio_url || null, source: t.source, external_id: t.external_id,
+      sc_id: t.source === "soundcloud" ? t.external_id : null,
+      play_count: Number(t.play_count || 0) }));
+  } catch (e) { console.warn(e); }
+}
+
+async function playTrack(id) {
+  if (playingLock) return false;
+  const t = findTrack(id);
+  if (!t || (!t.url && !t.sc_transcoding_url)) { toast("Аудио недоступно"); return false; }
+
+  playingLock = true;
+  try {
+    let streamUrl = t.url;
+    if (t.source === "soundcloud") {
+      const resolved = await resolveSoundCloudStream(t);
+      if (resolved) {
+        streamUrl = resolved;
+        t.url = resolved;
+      } else {
+        toast("Поток недоступен");
+        return false;
+      }
+    }
+
+    currentTrack = t;
+    const i = queue.findIndex(x => trackKey(x) === trackKey(t));
+    if (i >= 0) queueIndex = i;
+    else {
+      if (queue.length >= 100) { queue.shift(); queueIndex = Math.max(0, queueIndex - 1); }
+      queue.push(t); queueIndex = queue.length - 1;
+    }
+    audio.pause(); audio.src = streamUrl; audio.load();
+    updatePlayer(); scheduleSaveAppState();
+    try {
+      await audio.play();
+      playHistory = [t, ...playHistory.filter(x => trackKey(x) !== trackKey(t))].slice(0, 50);
+      safeSetStorage("sf_history", JSON.stringify(playHistory));
+      setMediaSession(t); updateFullFavorite(); updatePlayButtons();
+      void recordTrackPlay(t);
+      return true;
+    } catch (e) {
+      if (e && e.name === "AbortError") { updatePlayButtons(); return true; }
+      if (e && e.name === "NotAllowedError") { toast("Нажми Play ещё раз"); updatePlayButtons(); return true; }
+      toast("Не удалось воспроизвести трек");
+      updatePlayButtons();
+      return false;
+    }
+  } finally {
+    playingLock = false;
+  }
+}
+
+function updatePlayer() {
+  if (!currentTrack) return;
+  const setSrc = (el, src) => {
+    if (!el || el.src === src) return;
+    delete el.dataset.triedFallback;
+    el.referrerPolicy = "no-referrer";
+    el.onerror = () => {
+      if (!el.dataset.triedFallback) { el.dataset.triedFallback = "1"; el.src = safeImgSrc(src); }
+      else { el.onerror = null; el.src = fallbackCover; }
+    };
+    el.src = src;
+  };
+  const cov = coverUrl(currentTrack.cover);
+  dom.playerTitle.textContent = currentTrack.title;
+  dom.playerArtist.textContent = currentTrack.artist;
+  setSrc(dom.playerCover, cov);
+  dom.fullTitle.textContent = currentTrack.title;
+  dom.fullArtist.textContent = currentTrack.artist;
+  setSrc(dom.fullCover, cov);
+  dom.heroTitle.textContent = currentTrack.title;
+  dom.heroArtist.textContent = currentTrack.artist;
+  setSrc(dom.heroCover, cov);
+  updateFullFavorite(); updateMiniLike(); updateProgress();
+  const canReport = currentTrack.source === "SOUNDFRAGA";
+  if (dom.extraReportBtn) dom.extraReportBtn.disabled = !canReport;
+  if (dom.miniReportBtn) dom.miniReportBtn.disabled = !canReport;
+
+  dom.miniPlayer.classList.remove("hidden");
+  showMiniPlayerTemp();
+}
+function showMiniPlayerTemp() {
+  const mp = dom.miniPlayer;
+  if (!mp) return;
+  mp.classList.remove("hidden-idle");
+  clearTimeout(idleTimer);
+  if (audio.paused) idleTimer = setTimeout(() => mp.classList.add("hidden-idle"), 3000);
+}
+async function startCatalogShuffle() {
+  if (!communityTracks.length) {
+    await loadCommunityTracks();
+  }
+  const playable = shuffleList(communityTracks.filter(t => t && (t.url || t.sc_transcoding_url)));
+  if (!playable.length) {
+    toast("Каталог пока пуст");
+    return;
+  }
+  shuffleMode = true;
+  updateShuffleBtn();
+  queue = playable;
+  queueIndex = 0;
+  await playTrack(queue[0].id);
+}
+async function togglePlay() {
+  if (!currentTrack) {
+    await startCatalogShuffle();
+    return;
+  }
+  try {
+    if (audio.paused) {
+      if (!audio.src && currentTrack.url) {
+        audio.src = currentTrack.url;
+        audio.load();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      await audio.play();
+    } else {
+      audio.pause();
+    }
+  } catch (e) {
+    if (e && (e.name === "AbortError" || e.name === "NotAllowedError")) { updatePlayButtons(); return; }
+    toast("Не удалось начать воспроизведение");
+    updatePlayButtons();
+  }
+}
+function addToQueue(id) {
+  const t = findTrack(id); if (!t || (!t.url && !t.sc_transcoding_url)) { toast("Аудио недоступно"); return; }
+  if (queue.length >= 100) { queue.shift(); queueIndex = Math.max(0, queueIndex - 1); }
+  queue.push(t);
+  if (currentPage === "queue") renderQueue();
+  scheduleSaveAppState(); toast("Добавлено в очередь");
+}
+function addCurrentToQueue() { if (currentTrack) addToQueue(currentTrack.id); }
+function addCurrentToPlaylist() { if (currentTrack) choosePlaylistForTrack(currentTrack.id); }
+function reportCurrent() { if (currentTrack) reportTrack(currentTrack.id); }
+function nextTrack() {
+  if (!queue.length) {
+    if (communityTracks.length) void startCatalogShuffle();
+    return;
+  }
+  if (repeatMode === "one" && currentTrack) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
+  if (shuffleMode && queue.length > 1) {
+    if (queueIndex + 1 < queue.length) {
+      queueIndex++;
+    } else {
+      const reshuffled = shuffleList(queue.filter(t => trackKey(t) !== trackKey(currentTrack)));
+      if (reshuffled.length) {
+        queue = reshuffled;
+        queueIndex = 0;
+      } else {
+        queueIndex = (queueIndex + 1) % queue.length;
+      }
+    }
+    playTrack(queue[queueIndex].id);
+    return;
+  }
+  if (queueIndex < 0) queueIndex = 0;
+  else if (queueIndex + 1 < queue.length) queueIndex++;
+  else if (repeatMode === "all") queueIndex = 0;
+  else { toast("Конец очереди"); return; }
+  playTrack(queue[queueIndex].id);
+}
+function previousTrack() {
+  if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+  if (queueIndex > 0) { queueIndex--; playTrack(queue[queueIndex].id); }
+}
+function toggleShuffle() {
+  shuffleMode = !shuffleMode;
+  updateShuffleBtn();
+  scheduleSaveAppState();
+  toast(shuffleMode ? "Перемешивание вкл" : "Перемешивание выкл");
+}
+function updateShuffleBtn() {
+  ["shuffleBtn", "shuffleBtn2"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.classList.toggle("active", shuffleMode);
+  });
+}
+function cycleRepeat() {
+  repeatMode = repeatMode === "off" ? "all" : repeatMode === "all" ? "one" : "off";
+  updateRepeatBtn();
+  scheduleSaveAppState();
+  toast(repeatMode === "off" ? "Повтор выкл" : repeatMode === "all" ? "Повтор всех" : "Повтор одного");
+}
+function updateRepeatBtn() {
+  ["repeatBtn", "repeatBtn2"].forEach(id => {
+    const b = document.getElementById(id); if (!b) return;
+    b.classList.toggle("active", repeatMode !== "off");
+  });
+}
+function formatTime(s) { if (!Number.isFinite(s) || s < 0) return "0:00"; return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+
+function updatePlayButtons() {
+  const isPlaying = !audio.paused;
+  document.body.classList.toggle("is-playing", isPlaying);
+  const mp = dom.miniPlayer;
+  if (mp) {
+    mp.classList.toggle("is-playing", isPlaying);
+    if (!mp.classList.contains("hidden")) {
+      if (isPlaying) { clearTimeout(idleTimer); mp.classList.remove("hidden-idle"); }
+      else { clearTimeout(idleTimer); idleTimer = setTimeout(() => mp.classList.add("hidden-idle"), 3000); }
+    }
+  }
+  setPlayIcon(dom.playSvg);
+  setPlayIcon(dom.fullPlaySvg);
+  setPlayIcon(dom.miniPlaySvg);
+}
+
+function updateMiniLike() {
+  const b = dom.miniLikeBtn;
+  if (!b) return;
+  const yes = !!currentTrack && isFavorite(currentTrack);
+  b.textContent = yes ? "♥" : "♡";
+  b.classList.toggle("active", yes);
+}
+
+function updateProgress() {
+  const d = audio.duration || 0, c = audio.currentTime || 0;
+  const pct = d ? c / d * 100 : 0;
+  if (dom.progressFill) dom.progressFill.style.width = pct + "%";
+  if (dom.miniPlayer) dom.miniPlayer.style.setProperty("--mini-progress", pct + "%");
+  dom.currentTimeLabel.textContent = formatTime(c);
+  dom.durationLabel.textContent = formatTime(d);
+}
+function seekFull(e) {
+  if (!audio.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  audio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * audio.duration;
+  updateProgress(); scheduleSaveAppState();
+}
+
+audio.addEventListener("playing", () => {
+  if (analyser && bassData && !bassRafId) bassRafId = requestAnimationFrame(loopBass);
+});
+audio.addEventListener("play", () => {
+  updatePlayButtons();
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+  if (!audioCtx && !bassFallbackTimer) initAudioAnalysis();
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  if (analyser && bassData && !bassRafId) bassRafId = requestAnimationFrame(loopBass);
+  scheduleSaveAppState();
+});
+audio.addEventListener("pause", () => {
+  if (bassRafId) { cancelAnimationFrame(bassRafId); bassRafId = null; }
+  document.documentElement.style.setProperty("--bass-level", "0");
+  updatePlayButtons();
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+  saveAppState();
+});
+audio.addEventListener("error", () => {
+  if (bassRafId) { cancelAnimationFrame(bassRafId); bassRafId = null; }
+  document.documentElement.style.setProperty("--bass-level", "0");
+  updatePlayButtons();
+});
+["timeupdate", "durationchange", "loadedmetadata", "seeked"].forEach(evName => audio.addEventListener(evName, updateProgress));
+audio.addEventListener("timeupdate", () => { if (Date.now() - lastStateSave > 3000) { lastStateSave = Date.now(); saveAppState(); } });
+audio.addEventListener("ended", nextTrack);
+
+let homeStarInterval = null;
+
+function initStarsHome(container) {
+  if (!container) return;
+  if (homeStarInterval) clearInterval(homeStarInterval);
+  container.innerHTML = "";
+  homeStarInterval = setInterval(() => {
+    if (audio.paused || document.visibilityState !== "visible") return;
+    if (container.childElementCount > 14) return;
+    const star = document.createElement("div");
+    star.className = "star-fall";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = "-10px";
+    star.style.animationDuration = (4 + Math.random() * 3).toFixed(2) + "s";
+    container.appendChild(star);
+    setTimeout(() => star.remove(), 8000);
+  }, 220);
+}
+
+function initStarsFull(container) {
+  if (!container || container.dataset.built) return;
+  container.dataset.built = "1";
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 22; i++) {
+    const star = document.createElement("div");
+    star.className = "star-static";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.animationDelay = (Math.random() * 2).toFixed(2) + "s";
+    frag.appendChild(star);
+  }
+  container.appendChild(frag);
+}
+
+function buildLiveBackground() {
+  const bg = document.getElementById("liveBg");
+  if (!bg || bg.dataset.built) return;
+  bg.dataset.built = "1";
+  bg.innerHTML = `<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>`;
+  initStarsFull(bg);
+}
+
+function openFullPlayer() {
+  buildLiveBackground();
+  dom.fullPlayer.classList.add("open");
+  document.body.style.overflow = "hidden"; updatePlayer();
+}
+function closeFullPlayer() {
+  dom.fullPlayer.classList.remove("open");
+  document.body.style.overflow = "";
+}
+function toggleCurrentFavorite() { if (currentTrack) toggleFavorite(currentTrack.id); }
+function updateFullFavorite() {
+  const b = dom.fullFavorite;
+  if (!b) return;
+  const yes = !!currentTrack && isFavorite(currentTrack);
+  b.textContent = yes ? "♥" : "♡";
+  b.classList.toggle("active", yes);
+  b.style.color = yes ? "var(--purple-3)" : "var(--muted)";
+}
+function setMediaSession(t) {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    if ("MediaMetadata" in window) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: t.title, artist: t.artist, album: "SOUNDFRAGA",
+        artwork: [{ src: coverUrl(t.cover), sizes: "512x512" }]
+      });
+    }
+    navigator.mediaSession.setActionHandler("play", () => audio.play().catch(() => {}));
+    navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+    navigator.mediaSession.setActionHandler("nexttrack", () => nextTrack());
+    navigator.mediaSession.setActionHandler("previoustrack", () => previousTrack());
+  } catch (e) {}
+}
+
+async function loadCommunityTracks() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.from("tracks").select("id,title,artist,cover_path,audio_path,created_at").eq("approved", true).order("created_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    communityTracks = (data || []).map(t => ({
+      id: t.id, statsKey: "sf:" + t.id, title: t.title, artist: t.artist,
+      cover: coverUrl(t.cover_path), url: sb.storage.from("music").getPublicUrl(t.audio_path).data.publicUrl,
+      source: "SOUNDFRAGA", audio_path: t.audio_path
+    }));
+    if (currentPage === "library") renderLibrary();
+  } catch (e) { console.warn(e); }
+}
+
+function playlistCard(p) {
+  return `<div class="list-item" onclick="openPlaylist('${esc(p.id)}')">
+    ${coverImg(p.cover_url)}
+    <div class="list-item-info">
+      <div class="list-item-title">${esc(p.name)}</div>
+      <div class="list-item-artist">${esc(p.author_name || "Пользователь")}</div>
+      <span class="pill">${p.is_public ? "Публичный" : "Приватный"}</span>
+    </div>
+  </div>`;
+}
+async function loadPlaylists() {
+  const mine = document.getElementById("myPlaylistsList"), pub = document.getElementById("publicPlaylistsList");
+  if (!mine || !pub) return;
+  if (!sb) { mine.innerHTML = '<div class="empty-msg">Сервис недоступен</div>'; pub.innerHTML = ""; return; }
+  mine.innerHTML = '<div class="skeleton"></div>'; pub.innerHTML = '<div class="skeleton"></div>';
+  try {
+    const { data, error } = await sb.from("playlists").select("*").order("created_at", { ascending: false }).limit(200);
+    if (error) throw error;
+    playlists = data || [];
+    const my = playlists.filter(p => currentUser && p.user_id === currentUser.id);
+    const other = playlists.filter(p => p.is_public && (!currentUser || p.user_id !== currentUser.id));
+    mine.innerHTML = my.length ? my.map(playlistCard).join("") : '<div class="empty-msg">Своих плейлистов пока нет.</div>';
+    pub.innerHTML = other.length ? other.map(playlistCard).join("") : '<div class="empty-msg">Публичных плейлистов пока нет.</div>';
+  } catch (e) { mine.innerHTML = '<div class="empty-msg">Ошибка загрузки</div>'; pub.innerHTML = ""; }
+}
+async function createPlaylist() {
+  if (!currentUser) { toast("Войди в аккаунт"); showPage("account"); return; }
+  const name = document.getElementById("newPlaylistName").value.trim();
+  const description = document.getElementById("newPlaylistDescription").value.trim();
+  const cover = document.getElementById("newPlaylistCover").value.trim();
+  const is_public = document.getElementById("newPlaylistPrivacy").value === "true";
+  if (name.length < 2) { toast("Название слишком короткое"); return; }
+  if (cover && !validHttpUrl(cover)) { toast("Ссылка на обложку неверна"); return; }
+  try {
+    const { error } = await sb.from("playlists").insert({
+      user_id: currentUser.id, name, description, cover_url: cover || null, is_public,
+      author_name: nicknameOf(currentUser)
+    });
+    if (error) throw error;
+    ["newPlaylistName", "newPlaylistDescription", "newPlaylistCover"].forEach(id => document.getElementById(id).value = "");
+    toast("Плейлист создан"); await loadPlaylists();
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function openPlaylist(id) {
+  if (!sb) return;
+  try {
+    const { data: p, error } = await sb.from("playlists").select("*").eq("id", id).single();
+    if (error) throw error;
+    if (!p.is_public && p.user_id !== currentUser?.id) { toast("Приватный плейлист"); return; }
+    activePlaylist = p;
+    const { data: rows, error: te } = await sb.from("playlist_tracks").select("*").eq("playlist_id", id).order("position", { ascending: true });
+    if (te) throw te;
+    activePlaylistTracks = (rows || []).map(r => ({
+      id: r.source === "soundcloud" ? "sc_" + r.external_id : r.track_id || r.id,
+      statsKey: r.source === "soundcloud" ? "sc:" + r.external_id : "sf:" + r.track_id,
+      sc_id: r.source === "soundcloud" ? r.external_id : null,
+      playlist_row_id: r.id,
+      title: r.title, artist: r.artist || "", cover: coverUrl(r.cover_url), url: r.audio_url || null,
+      source: r.source, external_id: r.external_id
+    }));
+    document.getElementById("playlistHero").innerHTML = `<div class="playlist-hero">
+      ${coverImg(p.cover_url, "playlist-cover")}
+      <div class="playlist-hero-info">
+        <div class="playlist-hero-name">${esc(p.name)}</div>
+        <div class="playlist-hero-desc">${esc(p.description || "Без описания")}</div>
+        <span class="pill">${p.is_public ? "Публичный" : "Приватный"}</span>
+      </div>
+    </div>`;
+    const heroImg = document.querySelector("#playlistHero img");
+    if (heroImg) heroImg.style.cssText = "width:78px;height:78px;border-radius:16px;object-fit:cover;flex-shrink:0;";
+    const owner = !!currentUser && p.user_id === currentUser.id;
+    document.getElementById("playlistOwnerControls").classList.toggle("hidden", !owner);
+    if (owner) {
+      document.getElementById("editPlaylistName").value = p.name || "";
+      document.getElementById("editPlaylistDescription").value = p.description || "";
+      document.getElementById("editPlaylistCover").value = p.cover_url || "";
+      document.getElementById("editPlaylistPrivacy").value = String(!!p.is_public);
+    }
+    renderPlaylistTracks();
+    showPage("playlistDetail");
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+function closePlaylistDetail() { activePlaylist = null; activePlaylistTracks = []; showPage("playlists"); }
+async function savePlaylist() {
+  if (!activePlaylist || activePlaylist.user_id !== currentUser?.id) return;
+  const name = document.getElementById("editPlaylistName").value.trim();
+  const description = document.getElementById("editPlaylistDescription").value.trim();
+  const cover = document.getElementById("editPlaylistCover").value.trim();
+  const is_public = document.getElementById("editPlaylistPrivacy").value === "true";
+  if (name.length < 2) { toast("Название слишком короткое"); return; }
+  if (cover && !validHttpUrl(cover)) { toast("Ссылка неверна"); return; }
+  try {
+    const { error } = await sb.from("playlists").update({ name, description, cover_url: cover || null, is_public, updated_at: new Date().toISOString() }).eq("id", activePlaylist.id);
+    if (error) throw error;
+    toast("Сохранено"); await openPlaylist(activePlaylist.id); await loadPlaylists();
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function deletePlaylist() {
+  if (!activePlaylist || activePlaylist.user_id !== currentUser?.id) return;
+  const ok = await openModal({ title: "Удаление", text: "Удалить плейлист и все треки?" });
+  if (!ok) return;
+  try {
+    const { error } = await sb.from("playlists").delete().eq("id", activePlaylist.id);
+    if (error) throw error;
+    activePlaylist = null; activePlaylistTracks = [];
+    showPage("playlists"); toast("Плейлист удалён"); await loadPlaylists();
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function choosePlaylistForTrack(id) {
+  if (!currentUser) { toast("Войди в аккаунт"); showPage("account"); return; }
+  const t = findTrack(id); if (!t) return;
+  const { data, error } = await sb.from("playlists").select("id,name,is_public").eq("user_id", currentUser.id).order("created_at", { ascending: false });
+  if (error) { toast("Ошибка загрузки плейлистов"); return; }
+  if (!data?.length) { toast("Сначала создай плейлист"); showPage("playlists"); return; }
+
+  const list = data.map(p => ({ label: p.name, value: p }));
+  const chosen = await openModal({ title: "Выбери плейлист", list: list });
+  if (!chosen) return;
+  await addTrackToPlaylist(chosen, t);
+}
+async function addTrackToPlaylist(p, t) {
+  try {
+    const { data: ex, error: re } = await sb.from("playlist_tracks").select("position").eq("playlist_id", p.id).order("position", { ascending: false }).limit(1);
+    if (re) throw re;
+    const pos = ex?.length ? (ex[0].position || 0) + 1 : 0;
+    const isSC = t.source === "soundcloud";
+    const payload = {
+      playlist_id: p.id,
+      track_id: isSC ? null : t.id,
+      source: isSC ? "soundcloud" : "community",
+      external_id: isSC ? (t.external_id || t.sc_id || String(t.id).replace("sc_", "")) : null,
+      title: t.title, artist: t.artist || "", cover_url: t.cover || null, audio_url: t.url || null, position: pos
+    };
+    const { error } = await sb.from("playlist_tracks").insert(payload);
+    if (error) throw error;
+    toast("Добавлено в «" + p.name + "»");
+    if (activePlaylist?.id === p.id) await openPlaylist(p.id);
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function removePlaylistTrack(rowId) {
+  if (!activePlaylist || activePlaylist.user_id !== currentUser?.id) return;
+  try {
+    const { error } = await sb.from("playlist_tracks").delete().eq("id", rowId);
+    if (error) throw error;
+    await openPlaylist(activePlaylist.id); toast("Трек удалён");
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+function renderPlaylistTracks() {
+  const el = document.getElementById("playlistTracks"); if (!el) return;
+  if (!activePlaylistTracks.length) { el.innerHTML = '<div class="empty-msg">В плейлисте нет песен.</div>'; return; }
+  const owner = !!currentUser && activePlaylist?.user_id === currentUser.id;
+  el.innerHTML = activePlaylistTracks.map(t => `
+    <div class="list-item" onclick="playTrack('${esc(t.id)}')">
+      ${coverImg(t.cover)}
+      <div class="list-item-info">
+        <div class="list-item-title">${esc(t.title)}</div>
+        <div class="list-item-artist">${esc(t.artist)}</div>
+      </div>
+      ${owner ? `<button type="button" class="list-icon-btn" onclick="event.stopPropagation();removePlaylistTrack('${esc(t.playlist_row_id)}')">✕</button>` : ""}
+    </div>`).join("");
+}
+function playPlaylist() {
+  const playable = activePlaylistTracks.filter(t => t.url);
+  if (!playable.length) { toast("Нет доступных треков"); return; }
+  queue = playable; queueIndex = 0; scheduleSaveAppState(); playTrack(queue[0].id);
+}
+
+async function reportTrack(id) {
+  if (!currentUser) { toast("Войди в аккаунт"); showPage("account"); return; }
+  const t = findTrack(id);
+  if (!t || t.source !== "SOUNDFRAGA") { toast("Жалоба доступна только на треки SOUNDFRAGA"); return; }
+
+  const reason = await openModal({ title: "Жалоба", text: "Почему ты жалуешься на этот трек?", input: true, placeholder: "Например: нарушение авторских прав..." });
+  if (reason === null || reason === undefined) return;
+  const reasonStr = String(reason).trim();
+  if (reasonStr.length < 3) { toast("Напиши причину подробнее"); return; }
+
+  const detailsRaw = await openModal({ title: "Детали", text: "Дополнительные подробности (необязательно):", input: true, placeholder: "..." });
+  const details = detailsRaw === null || detailsRaw === undefined ? "" : String(detailsRaw).trim();
+
+  try {
+    const { error } = await sb.from("track_reports").insert({ track_id: t.id, reporter_id: currentUser.id, reason: reasonStr, details: details || null });
+    if (error) throw error;
+    toast("Жалоба отправлена. Спасибо!");
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+
+async function loadModeration() {
+  if (!isAdmin()) { toast("Доступ запрещён"); showPage("account"); return; }
+  const pe = document.getElementById("moderationList"), pub = document.getElementById("adminPublishedList"), rp = document.getElementById("reportsList");
+  pe.innerHTML = '<div class="skeleton"></div>'; pub.innerHTML = '<div class="skeleton"></div>'; rp.innerHTML = '<div class="skeleton"></div>';
+  try {
+    const { data, error } = await sb.from("tracks").select("id,title,artist,cover_path,audio_path,user_id,created_at,approved,moderation_status").eq("moderation_status", "pending").order("created_at", { ascending: false });
+    if (error) throw error;
+    pendingTracks = (data || []).map(t => ({ id: t.id, title: t.title, artist: t.artist, cover: coverUrl(t.cover_path),
+      url: sb.storage.from("music").getPublicUrl(t.audio_path).data.publicUrl, audio_path: t.audio_path, user_id: t.user_id, created_at: t.created_at, source: "SOUNDFRAGA" }));
+    document.getElementById("moderationCount").textContent = "Ожидают проверки: " + pendingTracks.length;
+    pe.innerHTML = pendingTracks.length ? pendingTracks.map(t => modCard(t, true)).join("") : '<div class="empty-msg">Новых нет.</div>';
+  } catch (e) { pe.innerHTML = '<div class="empty-msg">Ошибка: ' + esc(e.message) + '</div>'; }
+  try {
+    const { data, error } = await sb.from("tracks").select("id,title,artist,cover_path,audio_path,user_id,created_at,approved,moderation_status").eq("approved", true).order("created_at", { ascending: false }).limit(200);
+    if (error) throw error;
+    publishedTracks = (data || []).map(t => ({ id: t.id, title: t.title, artist: t.artist, cover: coverUrl(t.cover_path),
+      url: sb.storage.from("music").getPublicUrl(t.audio_path).data.publicUrl, audio_path: t.audio_path, user_id: t.user_id, source: "SOUNDFRAGA" }));
+    pub.innerHTML = publishedTracks.length ? publishedTracks.map(t => modCard(t, false)).join("") : '<div class="empty-msg">Пусто.</div>';
+  } catch (e) { pub.innerHTML = '<div class="empty-msg">Ошибка: ' + esc(e.message) + '</div>'; }
+  await loadReports();
+}
+function modCard(t, pending) {
+  return `<div class="mod-card">
+    <div class="list-item" style="padding:0;border:0;" onclick="playTrack('${esc(t.id)}')">
+      ${coverImg(t.cover)}
+      <div class="list-item-info">
+        <div class="list-item-title">${esc(t.title)}</div>
+        <div class="list-item-artist">${esc(t.artist)}</div>
+        <div class="status-label">${pending ? "На проверке" : "Опубликован"}</div>
+      </div>
+    </div>
+    <div class="mod-actions">
+      ${pending ? `
+        <button type="button" class="mod-approve" onclick="moderateTrack('${esc(t.id)}','approve')">✓ Одобрить</button>
+        <button type="button" class="mod-reject" onclick="moderateTrack('${esc(t.id)}','reject')">✕ Отклонить</button>
+      ` : `
+        <button type="button" class="mod-delete" style="grid-column:1/-1" onclick="deleteTrack('${esc(t.id)}')">Удалить</button>
+      `}
+    </div>
+    ${pending ? `<button type="button" class="mod-delete" onclick="deleteTrack('${esc(t.id)}')">Удалить</button>` : ""}
+  </div>`;
+}
+async function moderateTrack(id, action) {
+  if (!isAdmin()) { toast("Нет прав"); return; }
+  const t = pendingTracks.find(x => String(x.id) === String(id)); if (!t) return;
+  const ok = await openModal({ title: action === "approve" ? "Публикация" : "Отклонение", text: (action === "approve" ? "Опубликовать" : "Отклонить") + " «" + t.title + "»?" });
+  if (!ok) return;
+  try {
+    const vals = action === "approve" ? { approved: true, moderation_status: "approved" } : { approved: false, moderation_status: "rejected" };
+    const { error } = await sb.from("tracks").update(vals).eq("id", id);
+    if (error) throw error;
+    toast(action === "approve" ? "Опубликован" : "Отклонён");
+    await Promise.all([loadCommunityTracks(), loadModeration()]);
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function deleteTrack(id) {
+  if (!isAdmin()) { toast("Нет прав"); return; }
+  const t = [...pendingTracks, ...publishedTracks].find(x => String(x.id) === String(id)); if (!t) return;
+  const ok = await openModal({ title: "Удаление", text: "Удалить «" + t.title + "» навсегда?" });
+  if (!ok) return;
+  try {
+    if (t.audio_path) {
+      const { error: se } = await sb.storage.from("music").remove([t.audio_path]);
+      if (se) throw new Error("Storage: " + se.message);
+    }
+    const { error } = await sb.from("tracks").delete().eq("id", id);
+    if (error) throw error;
+
+    const sameTrack = (x) => {
+      if (!x) return false;
+      if (String(x.id) === String(id)) return true;
+      if (x.statsKey && String(x.statsKey) === "sf:" + String(id)) return true;
+      return false;
+    };
+    pendingTracks = pendingTracks.filter(x => !sameTrack(x));
+    publishedTracks = publishedTracks.filter(x => !sameTrack(x));
+    communityTracks = communityTracks.filter(x => !sameTrack(x));
+    favorites = favorites.filter(x => !sameTrack(x));
+    playHistory = playHistory.filter(x => !sameTrack(x));
+    if (currentTrack && sameTrack(currentTrack)) {
+      currentTrack = null;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      updatePlayButtons();
+    }
+    safeSetStorage("sf_favorites", JSON.stringify(favorites));
+    safeSetStorage("sf_history", JSON.stringify(playHistory));
+    if (currentPage === "favorites") renderFavorites();
+    if (currentPage === "library") renderLibrary();
+    toast("Удалён");
+    await Promise.all([loadModeration(), loadCommunityTracks()]);
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function loadReports() {
+  const el = document.getElementById("reportsList");
+  try {
+    const { data, error } = await sb.from("track_reports").select("*").order("created_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    if (!data?.length) { el.innerHTML = '<div class="empty-msg">Жалоб нет.</div>'; return; }
+    el.innerHTML = data.map(r => `<div class="mod-card">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Жалоба на ${esc(String(r.track_id).slice(0,8))}…</div>
+      <p class="muted">Причина: ${esc(r.reason)}</p>
+      ${r.details ? `<p class="muted">${esc(r.details)}</p>` : ""}
+      <p class="muted">${new Date(r.created_at).toLocaleString("ru-RU")}</p>
+      <div class="status-label">${esc(r.status)}</div>
+      <div class="mod-actions" style="grid-template-columns:1fr 1fr;">
+        <button type="button" class="mod-approve" onclick="updateReport('${esc(r.id)}','reviewed')">✓ Рассмотрена</button>
+        <button type="button" class="mod-reject" onclick="updateReport('${esc(r.id)}','dismissed')">Закрыть</button>
+      </div>
+    </div>`).join("");
+  } catch (e) { el.innerHTML = '<div class="empty-msg">Ошибка: ' + esc(e.message) + '</div>'; }
+}
+async function updateReport(id, status) {
+  if (!isAdmin()) return;
+  try {
+    const { error } = await sb.from("track_reports").update({ status }).eq("id", id);
+    if (error) throw error;
+    toast("Обновлено"); await loadReports();
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+
+async function signUp() {
+  if (!sb) return;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const nickname = document.getElementById("nickname").value.trim();
+  if (!email || password.length < 6 || nickname.length < 2 || nickname.length > 24) { toast("Проверь поля"); return; }
+  try {
+    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nickname } } });
+    if (error) throw error;
+    currentUser = data.session ? data.user : null;
+    updateAccount();
+    toast(data.session ? "Аккаунт создан" : "Проверь почту");
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function signIn() {
+  if (!sb) return;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  if (!email || !password) { toast("Заполни поля"); return; }
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    currentUser = data.user; updateAccount(); toast("Вошел");
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function forgotPassword() {
+  if (!sb) return;
+  const email = document.getElementById("email").value.trim();
+  if (!email) { toast("Введи email"); return; }
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email);
+    if (error) throw error;
+    toast("Письмо отправлено");
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function saveNickname() {
+  if (!sb || !currentUser) { toast("Войди в аккаунт"); return; }
+  const nickname = document.getElementById("editNickname").value.trim();
+  if (nickname.length < 2 || nickname.length > 24) { toast("Ник от 2 до 24 символов"); return; }
+  try {
+    const { data, error } = await sb.auth.updateUser({ data: { ...currentUser.user_metadata, nickname } });
+    if (error) throw error;
+    currentUser = data.user; updateAccount();
+    await sb.from("playlists").update({ author_name: nickname }).eq("user_id", currentUser.id);
+    toast("Ник изменён");
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function changePassword() {
+  if (!sb || !currentUser) { toast("Войди в аккаунт"); return; }
+  const password = document.getElementById("newPassword").value;
+  if (password.length < 6) { toast("Пароль от 6 символов"); return; }
+  try {
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) throw error;
+    document.getElementById("newPassword").value = "";
+    toast("Пароль изменён");
+  } catch (e) { toast("Ошибка: " + e.message); }
+}
+async function signOut() {
+  if (!sb) return;
+  try { await sb.auth.signOut(); currentUser = null; updateAccount(); toast("Вышел"); showPage("home"); }
+  catch (e) { toast("Ошибка: " + e.message); }
+}
+function updateAccount() {
+  document.getElementById("authPanel").classList.toggle("hidden", !!currentUser);
+  document.getElementById("userPanel").classList.toggle("hidden", !currentUser);
+  if (currentUser) {
+    document.getElementById("userName").textContent = nicknameOf(currentUser);
+    document.getElementById("userEmail").textContent = currentUser.email || "";
+    document.getElementById("editNickname").value = currentUser.user_metadata?.nickname || "";
+  }
+  document.getElementById("adminAccessPanel").classList.toggle("hidden", !isAdmin());
+}
+async function restoreSession() {
+  if (!sb) return;
+  try {
+    const { data } = await sb.auth.getSession();
+    currentUser = data.session?.user || null; updateAccount();
+  } catch (e) { currentUser = null; updateAccount(); }
+}
+if (sb) {
+  sb.auth.onAuthStateChange((event, session) => {
+    currentUser = session?.user || null; updateAccount();
+    if (event === "PASSWORD_RECOVERY") { showPage("account"); toast("Введи новый пароль в профиле"); }
+  });
+}
+
+async function uploadTrack() {
+  if (uploading) return;
+  if (!currentUser) { toast("Войди в аккаунт"); showPage("account"); return; }
+  const title = document.getElementById("uploadTitle").value.trim();
+  const artist = document.getElementById("uploadArtist").value.trim();
+  const file = document.getElementById("audioFile").files[0];
+  const cover = document.getElementById("uploadCover").value.trim();
+  const btn = document.getElementById("uploadButton");
+  if (!title || !artist || !file) { toast("Заполни все поля"); return; }
+  if (file.size > 50 * 1024 * 1024) { toast("Файл больше 50 МБ"); return; }
+  const ext = file.name.split(".").pop().toLowerCase();
+  const allowed = ["mp3", "m4a", "wav", "ogg", "aac", "flac", "opus", "webm"];
+  if (!file.type.startsWith("audio/") && !allowed.includes(ext)) { toast("Только аудио"); return; }
+  if (cover && !validHttpUrl(cover)) { toast("Ссылка на обложку неверна"); return; }
+  uploading = true; btn.disabled = true; btn.textContent = "Проверяем...";
+  let uploadedPath = null, inserted = false, stage = "Проверка";
+  try {
+    const { data: s } = await sb.auth.getSession();
+    if (!s.session?.access_token || !s.session?.user?.id) throw new Error("Сессия не найдена");
+    currentUser = s.session.user;
+    const uid = currentUser.id;
+    updateAccount();
+    const contentType = getAudioContentType(file, ext);
+    stage = "Загрузка"; btn.textContent = "Загружаем...";
+    const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = uid + "/" + uuid() + "-" + safe;
+    const { error: se } = await sb.storage.from("music").upload(path, file, { contentType, upsert: false });
+    if (se) throw se;
+    uploadedPath = path;
+    stage = "Сохранение"; btn.textContent = "Сохраняем...";
+    const payload = { id: uuid(), title, artist, cover_path: cover || null, audio_path: uploadedPath, user_id: uid, approved: false };
+    const { error: ie } = await sb.from("tracks").insert(payload);
+    if (ie) throw ie;
+    inserted = true;
+    ["uploadTitle", "uploadArtist", "uploadCover", "audioFile"].forEach(id => document.getElementById(id).value = "");
+    toast("Трек отправлен на модерацию");
+  } catch (e) {
+    if (uploadedPath && !inserted) { try { await sb.storage.from("music").remove([uploadedPath]); } catch (_) {} }
+    toast("Ошибка (" + stage + "): " + (e.message || ""));
+  } finally { uploading = false; btn.disabled = false; btn.textContent = "Загрузить"; }
+}
+
+function saveAppState() {
+  if (restoringAppState) return;
+  try {
+    const state = { version: 2, page: currentPage, currentTrack, queue: queue.slice(0, 100), queueIndex,
+      currentTime: Number.isFinite(audio.currentTime) ? audio.currentTime : 0, shuffleMode, repeatMode, savedAt: Date.now() };
+    safeSetStorage("sf_app_state_v1", JSON.stringify(state));
+  } catch (e) {}
+}
+function scheduleSaveAppState() { if (restoringAppState) return; clearTimeout(saveStateTimer); saveStateTimer = setTimeout(saveAppState, 500); }
+
+function restoreAppState() {
+  let state = null;
+  try { state = JSON.parse(safeGetStorage("sf_app_state_v1", "null")); } catch (e) {}
+  if (!state) {
+    updateShuffleBtn(); updateRepeatBtn();
+    showPage("home");
+    return;
+  }
+  restoringAppState = true;
+  try {
+    const allowed = ["home", "search", "favorites", "library", "queue", "account", "admin", "playlists"];
+    currentPage = allowed.includes(state.page) ? state.page : "home";
+    if (Array.isArray(state.queue)) queue = state.queue.filter(t => t && t.id);
+    if (Number.isInteger(state.queueIndex)) queueIndex = Math.max(-1, Math.min(state.queueIndex, queue.length - 1));
+    if (typeof state.shuffleMode === "boolean") shuffleMode = state.shuffleMode;
+    if (["off", "all", "one"].includes(state.repeatMode)) repeatMode = state.repeatMode;
+    updateShuffleBtn(); updateRepeatBtn();
+
+    if (state.currentTrack && (state.currentTrack.url || state.currentTrack.sc_transcoding_url)) {
+      currentTrack = state.currentTrack;
+      const savedTime = Math.max(0, Number(state.currentTime) || 0);
+
+      (async () => {
+        try {
+          let src = currentTrack.url;
+          if (currentTrack.source === "soundcloud") {
+            try {
+              const resolved = await resolveSoundCloudStream(currentTrack);
+              if (resolved) { src = resolved; currentTrack.url = resolved; }
+            } catch (e) {}
+          }
+          if (!src) { updatePlayer(); updatePlayButtons(); return; }
+          audio.src = src;
+          const onMeta = () => {
+            if (Number.isFinite(audio.duration) && savedTime > 0) {
+              audio.currentTime = Math.min(savedTime, Math.max(0, audio.duration - 1));
+            }
+            updateProgress();
+          };
+          audio.addEventListener("loadedmetadata", onMeta, { once: true });
+          audio.load();
+          updatePlayer(); setMediaSession(currentTrack);
+          updatePlayButtons();
+        } catch (e) {
+          updatePlayer(); updatePlayButtons();
+        } finally {
+          restoringAppState = false;
+        }
+      })();
+    } else {
+      dom.heroTitle.textContent = "SOUNDFRAGA";
+      dom.heroArtist.textContent = "Каталог • Случайный старт";
+      restoringAppState = false;
+    }
+
+    if (currentPage === "admin" && !isAdmin()) currentPage = "home";
+    showPage(currentPage);
+    updatePlayer(); updatePlayButtons();
+  } catch (e) {
+    restoringAppState = false;
+    showPage("home");
+  }
+}
+
+window.addEventListener("beforeunload", saveAppState);
+window.addEventListener("pagehide", saveAppState);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveAppState(); });
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && dom.fullPlayer.classList.contains("open")) closeFullPlayer();
+  if (e.key === "Escape" && !dom.modal.classList.contains("hidden")) closeModal(null);
+});
+
+(function boot() {
+  try {
+    updateAccount();
+    restoreSession().catch(() => {});
+    loadCommunityTracks().catch(() => {});
+    loadPopular().catch(() => {});
+    initStarsHome(document.getElementById("homeStars"));
+    restoreAppState();
+  } catch (e) {
+    console.warn("Boot error:", e);
+  } finally {
+    setTimeout(dismissSplash, 700);
+    setTimeout(dismissSplash, 2500);
+  }
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+      console.warn("SOUNDFRAGA: service worker registration failed", error);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
